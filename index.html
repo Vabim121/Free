@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FreeTime - Семейный Детокс</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏰</text></svg>">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+        
+        .dark {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+        }
+        
+        .light {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+        }
+        
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .dark .glass {
+            background: rgba(30, 41, 59, 0.8);
+        }
+        
+        .light .glass {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .glow {
+            box-shadow: 0 0 60px rgba(99, 102, 241, 0.3);
+        }
+        
+        .glow-success {
+            box-shadow: 0 0 60px rgba(16, 185, 129, 0.4);
+        }
+        
+        .charging-ring {
+            animation: pulse-ring 2s ease-out infinite;
+        }
+        
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.7; }
+            100% { transform: scale(0.95); opacity: 1; }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        .shimmer {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring circle {
+            transition: stroke-dashoffset 0.5s ease;
+        }
+        
+        .slide-up {
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .bounce-in {
+            animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        @keyframes bounceIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+        
+        .number-scroll {
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+        
+        input[type="range"] {
+            -webkit-appearance: none;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--bg-tertiary);
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(99, 102, 241, 0.5);
+        }
+        
+        .hidden { display: none !important; }
+        
+        .screen {
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+        
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        
+        .notification-badge {
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .achievement-card {
+            transition: all 0.3s ease;
+        }
+        
+        .achievement-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .achievement-locked {
+            filter: grayscale(1);
+            opacity: 0.5;
+        }
+        
+        .achievement-unlocked {
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+        
+        /* Battery animation */
+        .battery-animation {
+            transition: all 2s ease-in-out;
+        }
+        
+        /* Text overflow protection */
+        .text-overflow-safe {
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            hyphens: auto;
+        }
+        
+        /* Achievement icons */
+        .achievement-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 20px;
+        }
+        
+        /* Mobile-specific optimizations */
+        @media (max-width: 480px) {
+            .screen {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+            
+            .progress-ring {
+                width: 200px !important;
+                height: 200px !important;
+            }
+            
+            .blob {
+                width: 200px !important;
+                height: 200px !important;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .screen {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+            
+            .progress-ring {
+                width: 180px !important;
+                height: 180px !important;
+            }
+            
+            h1 {
+                font-size: 1.75rem !important;
+            }
+            
+            h2 {
+                font-size: 1.5rem !important;
+            }
+        }
+        
+        /* iOS specific fixes */
+        @supports (-webkit-touch-callout: none) {
+            .screen {
+                min-height: -webkit-fill-available;
+            }
+        }
+    </style>
+</head>
+<body class="dark overflow-x-hidden">
+    <!-- Decorative Blobs -->
+    <div class="blob w-96 h-96 bg-indigo-500 -top-48 -left-48 fixed"></div>
+    <div class="blob w-96 h-96 bg-purple-500 -bottom-48 -right-48 fixed"></div>
+    <div class="blob w-64 h-64 bg-emerald-500 top-1/2 left-1/2 fixed"></div>
+
+    <!-- Welcome Screen -->
+    <div id="welcomeScreen" class="screen flex flex-col items-center justify-center p-6 relative z-10">
+        <div class="text-center max-w-md w-full">
+            <div class="text-8xl mb-6 float">⏰</div>
+            <h1 class="text-4xl font-extrabold mb-3 bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent text-overflow-safe" data-i18n="app.title">
+                FreeTime
+            </h1>
+            <p class="text-lg opacity-70 mb-8 text-overflow-safe" data-i18n="welcome.subtitle">Семейный детокс от экранов</p>
+            
+            <div class="space-y-4">
+                <button onclick="showRoleSelect()" class="w-full py-4 px-8 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl font-semibold text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all text-overflow-safe" data-i18n="welcome.start">
+                    Начать
+                </button>
+            </div>
+            
+            <p class="mt-8 text-sm opacity-50 text-overflow-safe" data-i18n="welcome.description">
+                Зарабатывай время за отдых от телефона
+            </p>
+            
+            <!-- Language Selector -->
+            <div class="mt-6 flex justify-center gap-4">
+                <button onclick="changeLanguage('ru')" class="px-4 py-2 rounded-lg glass text-sm font-medium transition-all text-overflow-safe" id="langRu">
+                    🇷🇺 Русский
+                </button>
+                <button onclick="changeLanguage('en')" class="px-4 py-2 rounded-lg glass text-sm font-medium transition-all opacity-50 hover:opacity-100 text-overflow-safe" id="langEn">
+                    🇺🇸 English
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Role Selection Screen -->
+    <div id="roleScreen" class="screen hidden flex flex-col items-center justify-center p-6 relative z-10">
+        <div class="text-center max-w-md w-full">
+            <h2 class="text-3xl font-bold mb-2 text-overflow-safe" data-i18n="role.title">Кто вы?</h2>
+            <p class="opacity-70 mb-8 text-overflow-safe" data-i18n="role.subtitle">Выберите свою роль</p>
+            
+            <div class="space-y-4">
+                <button onclick="selectRole('child')" class="w-full p-6 glass rounded-3xl flex items-center gap-4 hover:scale-102 transition-all group">
+                    <div class="w-16 h-16 bg-gradient-to-br from-green-400 to-emerald-600 rounded-2xl flex items-center justify-center text-3xl group-hover:scale-110 transition-transform">
+                        👦
+                    </div>
+                    <div class="text-left flex-1 min-w-0">
+                        <div class="font-semibold text-lg text-overflow-safe" data-i18n="role.child">Я ребёнок</div>
+                        <div class="text-sm opacity-60 text-overflow-safe" data-i18n="role.childDesc">Зарабатывай время без телефона</div>
+                    </div>
+                </button>
+                
+                <button onclick="showParentAuth()" class="w-full p-6 glass rounded-3xl flex items-center gap-4 hover:scale-102 transition-all group">
+                    <div class="w-16 h-16 bg-gradient-to-br from-indigo-400 to-purple-600 rounded-2xl flex items-center justify-center text-3xl group-hover:scale-110 transition-transform">
+                        👨‍👩‍👧
+                    </div>
+                    <div class="text-left flex-1 min-w-0">
+                        <div class="font-semibold text-lg text-overflow-safe" data-i18n="role.parent">Я родитель</div>
+                        <div class="text-sm opacity-60 text-overflow-safe" data-i18n="role.parentDesc">Настройки и контроль</div>
+                    </div>
+                </button>
+            </div>
+            
+            <button onclick="showWelcome()" class="mt-6 opacity-50 hover:opacity-100 transition-opacity text-overflow-safe" data-i18n="common.back">
+                ← Назад
+            </button>
+        </div>
+    </div>
+
+    <!-- Parent Auth Screen -->
+    <div id="parentAuthScreen" class="screen hidden flex flex-col items-center justify-center p-6 relative z-10">
+        <div class="text-center max-w-md w-full">
+            <div class="w-20 h-20 bg-gradient-to-br from-indigo-400 to-purple-600 rounded-3xl flex items-center justify-center text-4xl mx-auto mb-6 bounce-in">
+                🔐
+            </div>
+            <h2 class="text-3xl font-bold mb-2 text-overflow-safe" id="authTitle" data-i18n="auth.createTitle">Создайте пароль</h2>
+            <p class="opacity-70 mb-8 text-overflow-safe" id="authSubtitle" data-i18n="auth.createSubtitle">Минимум 4 цифры для защиты настроек</p>
+            
+            <div class="glass rounded-3xl p-6 mb-6">
+                <div class="flex justify-center gap-3 mb-6" id="pinDots">
+                    <div class="w-4 h-4 rounded-full bg-gray-600 pin-dot"></div>
+                    <div class="w-4 h-4 rounded-full bg-gray-600 pin-dot"></div>
+                    <div class="w-4 h-4 rounded-full bg-gray-600 pin-dot"></div>
+                    <div class="w-4 h-4 rounded-full bg-gray-600 pin-dot"></div>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-3" id="pinPad">
+                    <button onclick="enterPin(1)" class="h-16 text-2xl font-semibold rounded-2xl bg-white/10 hover:bg-white/20 transition-colors">1</button>
+                    <button onclick="enterPin(2)" class="h-16 text-2xl font-semibold rounded-2xl bg-white/10 hover:bg-white/20 transition-colors">2</button>
+                    <button onclick="enterPin(3)" class="h-16 text-2xl font-semibold rounded-2xl bg-white/10 hover:bg-white/20 transition-colors">3</button>
+                    <button onclick="enterPin(4)" class="h-16 text-2xl font-semibold rounded-2xl bg-white/10 hover:bg-white/20 transition-colors">4</button>
+                    <button onclick="enterPin(5)" class="h-16 text-2xl font-semibold rounded-2xl bg-white/10 hover:bg-white/20 transition-colors">5</button>
+                    <button onclick="enterPin(6)" class="h-16 text-2xl font-semibold rounded-2xl bg-white/10 hover:bg-white/20 transition-colors">6</button>
+                    <button onclick="enterPin(7)" class="h-16 text-2xl font-semibold rounded-2xl bg-white/10 hover:bg-white/20 transition-colors">7</button>
+                    <button onclick="enterPin(8)" class="h-16 text-2xl font-semibold rounded-2xl bg-white/10 hover:bg-white/20 transition-colors">8</button>
+                    <button onclick="enterPin(9)" class="h-16 text-2xl font-semibold rounded-2xl bg-white/10 hover:bg-white/20 transition-colors">9</button>
+                    <button onclick="clearPin()" class="h-16 text-xl font-semibold rounded-2xl bg-red-500/20 hover:bg-red-500/30 transition-colors text-red-400">✕</button>
+                    <button onclick="enterPin(0)" class="h-16 text-2xl font-semibold rounded-2xl bg-white/10 hover:bg-white/20 transition-colors">0</button>
+                    <button onclick="submitPin()" class="h-16 text-xl font-semibold rounded-2xl bg-green-500/20 hover:bg-green-500/30 transition-colors text-green-400">✓</button>
+                </div>
+            </div>
+            
+            <p id="pinError" class="text-red-400 mb-4 hidden text-overflow-safe" data-i18n="auth.error">Неверный пароль</p>
+            
+            <button onclick="showRoleSelect()" class="opacity-50 hover:opacity-100 transition-opacity text-overflow-safe" data-i18n="common.back">
+                ← Назад
+            </button>
+        </div>
+    </div>
+
+    <!-- Child Dashboard -->
+    <div id="childDashboard" class="screen hidden relative z-10">
+        <div class="p-6 pb-24">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex-1 min-w-0">
+                    <h1 class="text-2xl font-bold text-overflow-safe" data-i18n="child.greeting">Привет! 👋</h1>
+                    <p class="opacity-60 text-sm text-overflow-safe" id="currentDate"></p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="toggleTheme()" class="w-12 h-12 glass rounded-2xl flex items-center justify-center text-xl">
+                        <span id="themeIcon">🌙</span>
+                    </button>
+                    <button onclick="showLanguageSelect()" class="w-12 h-12 glass rounded-2xl flex items-center justify-center text-xl">
+                        🌐
+                    </button>
+                    <button onclick="showParentAuth()" class="w-12 h-12 glass rounded-2xl flex items-center justify-center text-xl">
+                        ⚙️
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Timer Card -->
+            <div id="timerCard" class="glass rounded-3xl p-6 mb-6 relative overflow-hidden">
+                <div class="absolute inset-0 shimmer"></div>
+                
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2">
+                            <div id="chargingIndicator" class="w-3 h-3 rounded-full bg-gray-500"></div>
+                            <span id="chargingStatus" class="text-sm opacity-70 text-overflow-safe" data-i18n="child.notCharging">Не заряжается</span>
+                        </div>
+                        <div id="batteryLevel" class="text-sm opacity-70 flex items-center gap-1 battery-animation">
+                            <span>🔋</span>
+                            <span id="batteryPercent">--</span>%
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-center my-8">
+                        <div class="relative">
+                            <svg class="progress-ring w-56 h-56" id="progressRing">
+                                <circle
+                                    cx="112"
+                                    cy="112"
+                                    r="100"
+                                    fill="none"
+                                    stroke="rgba(255,255,255,0.1)"
+                                    stroke-width="12"
+                                />
+                                <circle
+                                    id="progressCircle"
+                                    cx="112"
+                                    cy="112"
+                                    r="100"
+                                    fill="none"
+                                    stroke="url(#gradient)"
+                                    stroke-width="12"
+                                    stroke-linecap="round"
+                                    stroke-dasharray="628"
+                                    stroke-dashoffset="628"
+                                />
+                                <defs>
+                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#10b981"/>
+                                        <stop offset="100%" stop-color="#6366f1"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <div id="sessionIcon" class="text-4xl mb-2">📱</div>
+                                <div id="sessionTime" class="text-4xl font-bold">00:00</div>
+                                <div id="sessionLabel" class="text-sm opacity-60 mt-1 text-overflow-safe" data-i18n="child.currentSession">Текущая сессия</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="chargingMessage" class="text-center">
+                        <p class="text-lg font-medium opacity-80 text-overflow-safe" data-i18n="child.chargeTitle">Положи телефон на зарядку</p>
+                        <p class="text-sm opacity-50 text-overflow-safe" data-i18n="child.chargeSubtitle">чтобы начать копить время</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="glass rounded-2xl p-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-2xl">🎮</span>
+                        <span class="text-sm opacity-60 text-overflow-safe" data-i18n="child.earned">Заработано</span>
+                    </div>
+                    <div class="text-2xl font-bold text-overflow-safe" id="earnedTime">0 мин</div>
+                    <div class="text-xs opacity-50 mt-1 text-overflow-safe" data-i18n="child.earnedDesc">доступно для игр</div>
+                </div>
+                
+                <div class="glass rounded-2xl p-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-2xl">🏆</span>
+                        <span class="text-sm opacity-60 text-overflow-safe" data-i18n="child.today">Сегодня</span>
+                    </div>
+                    <div class="text-2xl font-bold text-overflow-safe" id="todayTime">0 ч</div>
+                    <div class="text-xs opacity-50 mt-1 text-overflow-safe" data-i18n="child.todayDesc">без телефона</div>
+                </div>
+            </div>
+
+            <!-- Progress to Goal -->
+            <div class="glass rounded-2xl p-4 mb-6">
+                <div class="flex justify-between items-center mb-3">
+                    <span class="font-medium text-overflow-safe" data-i18n="child.dailyGoal">Цель на сегодня</span>
+                    <span class="text-sm opacity-60 text-overflow-safe" id="goalProgress">0/2 часа</span>
+                </div>
+                <div class="h-3 bg-white/10 rounded-full overflow-hidden">
+                    <div id="goalBar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Weekly Stats -->
+            <div class="glass rounded-2xl p-4 mb-6">
+                <h3 class="font-semibold mb-4 text-overflow-safe" data-i18n="child.weeklyStats">Статистика недели</h3>
+                <div class="flex justify-between items-end h-24" id="weeklyChart">
+                    <div class="flex flex-col items-center gap-1">
+                        <div class="w-8 bg-gradient-to-t from-indigo-500 to-purple-500 rounded-t" style="height: 20%"></div>
+                        <span class="text-xs opacity-50 text-overflow-safe" data-i18n="weekdays.mon">Пн</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1">
+                        <div class="w-8 bg-gradient-to-t from-indigo-500 to-purple-500 rounded-t" style="height: 40%"></div>
+                        <span class="text-xs opacity-50 text-overflow-safe" data-i18n="weekdays.tue">Вт</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1">
+                        <div class="w-8 bg-gradient-to-t from-indigo-500 to-purple-500 rounded-t" style="height: 60%"></div>
+                        <span class="text-xs opacity-50 text-overflow-safe" data-i18n="weekdays.wed">Ср</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1">
+                        <div class="w-8 bg-gradient-to-t from-indigo-500 to-purple-500 rounded-t" style="height: 30%"></div>
+                        <span class="text-xs opacity-50 text-overflow-safe" data-i18n="weekdays.thu">Чт</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1">
+                        <div class="w-8 bg-gradient-to-t from-indigo-500 to-purple-500 rounded-t" style="height: 80%"></div>
+                        <span class="text-xs opacity-50 text-overflow-safe" data-i18n="weekdays.fri">Пт</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1">
+                        <div class="w-8 bg-gradient-to-t from-indigo-500 to-purple-500 rounded-t" style="height: 50%"></div>
+                        <span class="text-xs opacity-50 text-overflow-safe" data-i18n="weekdays.sat">Сб</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1">
+                        <div class="w-8 bg-gradient-to-t from-green-400 to-emerald-500 rounded-t" style="height: 0%"></div>
+                        <span class="text-xs opacity-100 font-medium text-overflow-safe" data-i18n="weekdays.sun">Вс</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Achievements -->
+            <div class="glass rounded-2xl p-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-semibold text-overflow-safe" data-i18n="child.achievements">Достижения</h3>
+                    <span class="text-xs opacity-60 text-overflow-safe" id="achievementProgress">0/12</span>
+                </div>
+                <div class="flex gap-3 overflow-x-auto pb-2" id="achievementsList">
+                    <!-- Achievements will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="fixed bottom-0 left-0 right-0 glass border-t border-white/10 p-4">
+            <div class="flex justify-around max-w-md mx-auto">
+                <button class="flex flex-col items-center gap-1 text-indigo-400">
+                    <span class="text-2xl">🏠</span>
+                    <span class="text-xs text-overflow-safe" data-i18n="nav.home">Главная</span>
+                </button>
+                <button onclick="showHistory()" class="flex flex-col items-center gap-1 opacity-50 hover:opacity-100 transition-opacity">
+                    <span class="text-2xl">📊</span>
+                    <span class="text-xs text-overflow-safe" data-i18n="nav.history">История</span>
+                </button>
+                <button onclick="showRewards()" class="flex flex-col items-center gap-1 opacity-50 hover:opacity-100 transition-opacity">
+                    <span class="text-2xl">🎁</span>
+                    <span class="text-xs text-overflow-safe" data-i18n="nav.rewards">Награды</span>
+                </button>
+                <button onclick="showAchievements()" class="flex flex-col items-center gap-1 opacity-50 hover:opacity-100 transition-opacity">
+                    <span class="text-2xl">🏆</span>
+                    <span class="text-xs text-overflow-safe" data-i18n="nav.achievements">Достижения</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Parent Dashboard -->
+    <div id="parentDashboard" class="screen hidden relative z-10">
+        <div class="p-6 pb-24">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex-1 min-w-0">
+                    <h1 class="text-2xl font-bold text-overflow-safe" data-i18n="parent.title">Родительский контроль</h1>
+                    <p class="opacity-60 text-sm text-overflow-safe" data-i18n="parent.subtitle">Управление настройками</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="toggleTheme()" class="w-12 h-12 glass rounded-2xl flex items-center justify-center text-xl">
+                        <span id="themeIconParent">🌙</span>
+                    </button>
+                    <button onclick="showLanguageSelect()" class="w-12 h-12 glass rounded-2xl flex items-center justify-center text-xl">
+                        🌐
+                    </button>
+                    <button onclick="logoutParent()" class="w-12 h-12 glass rounded-2xl flex items-center justify-center text-xl">
+                        🚪
+                    </button>
+                </div>
+            </div>
+
+            <!-- Child Stats Overview -->
+            <div class="glass rounded-3xl p-6 mb-6">
+                <h3 class="font-semibold mb-4 flex items-center gap-2">
+                    <span>📊</span> <span class="text-overflow-safe" data-i18n="parent.childStats">Статистика ребёнка</span>
+                </h3>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white/10 rounded-2xl p-4 text-center">
+                        <div class="text-3xl font-bold text-green-400 text-overflow-safe" id="parentEarnedTime">0</div>
+                        <div class="text-sm opacity-60 text-overflow-safe" data-i18n="parent.earned">мин заработано</div>
+                    </div>
+                    <div class="bg-white/10 rounded-2xl p-4 text-center">
+                        <div class="text-3xl font-bold text-indigo-400 text-overflow-safe" id="parentTodayTime">0</div>
+                        <div class="text-sm opacity-60 text-overflow-safe" data-i18n="parent.today">ч сегодня</div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 p-4 bg-white/5 rounded-2xl">
+                    <div class="flex items-center gap-2 mb-2">
+                        <div id="parentChargingDot" class="w-3 h-3 rounded-full bg-gray-500"></div>
+                        <span id="parentChargingStatus" class="text-sm text-overflow-safe" data-i18n="parent.statusNotCharging">Статус: не заряжается</span>
+                    </div>
+                    <div class="text-xs opacity-50 text-overflow-safe" id="lastActivity" data-i18n="parent.lastActivity">Последняя активность: --</div>
+                </div>
+            </div>
+
+            <!-- Settings -->
+            <div class="glass rounded-3xl p-6 mb-6">
+                <h3 class="font-semibold mb-4 flex items-center gap-2">
+                    <span>⚙️</span> <span class="text-overflow-safe" data-i18n="parent.settings">Настройки</span>
+                </h3>
+                
+                <!-- Conversion Rate -->
+                <div class="mb-6">
+                    <label class="block text-sm opacity-70 mb-2 text-overflow-safe" data-i18n="parent.conversionRate">
+                        Коэффициент конвертации
+                    </label>
+                    <div class="bg-white/10 rounded-2xl p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-overflow-safe" data-i18n="parent.conversionLabel">1 час без телефона =</span>
+                            <span class="font-bold text-lg text-overflow-safe" id="conversionDisplay">30 мин</span>
+                        </div>
+                        <input type="range" id="conversionRate" min="10" max="60" value="30" class="w-full" onchange="updateConversion()">
+                        <div class="flex justify-between text-xs opacity-50 mt-1">
+                            <span class="text-overflow-safe">10 мин</span>
+                            <span class="text-overflow-safe">60 мин</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Daily Limit -->
+                <div class="mb-6">
+                    <label class="block text-sm opacity-70 mb-2 text-overflow-safe" data-i18n="parent.dailyLimit">
+                        Максимум экранного времени в день
+                    </label>
+                    <div class="bg-white/10 rounded-2xl p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-overflow-safe" data-i18n="parent.limit">Лимит:</span>
+                            <span class="font-bold text-lg text-overflow-safe" id="limitDisplay">2 часа</span>
+                        </div>
+                        <input type="range" id="dailyLimit" min="30" max="240" value="120" step="30" class="w-full" onchange="updateLimit()">
+                        <div class="flex justify-between text-xs opacity-50 mt-1">
+                            <span class="text-overflow-safe">30 мин</span>
+                            <span class="text-overflow-safe">4 часа</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Daily Goal -->
+                <div class="mb-6">
+                    <label class="block text-sm opacity-70 mb-2 text-overflow-safe" data-i18n="parent.dailyGoal">
+                        Цель детокса в день
+                    </label>
+                    <div class="bg-white/10 rounded-2xl p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-overflow-safe" data-i18n="parent.goal">Цель:</span>
+                            <span class="font-bold text-lg text-overflow-safe" id="goalDisplay">2 часа</span>
+                        </div>
+                        <input type="range" id="dailyGoal" min="1" max="8" value="2" class="w-full" onchange="updateGoal()">
+                        <div class="flex justify-between text-xs opacity-50 mt-1">
+                            <span class="text-overflow-safe">1 час</span>
+                            <span class="text-overflow-safe">8 часов</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Reset Warning -->
+                <div class="bg-yellow-500/10 border border-yellow-500/30 rounded-2xl p-4">
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl">⚠️</span>
+                        <div class="flex-1 min-w-0">
+                            <div class="font-medium text-yellow-400 text-overflow-safe" data-i18n="parent.warningTitle">Защита от обхода</div>
+                            <div class="text-sm opacity-70 mt-1 text-overflow-safe" data-i18n="parent.warningDesc">
+                                Если ребёнок снимет телефон с зарядки, текущая сессия сбросится. Накопленное время сохраняется.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Achievements Progress -->
+            <div class="glass rounded-3xl p-6 mb-6">
+                <h3 class="font-semibold mb-4 flex items-center gap-2">
+                    <span>🏆</span> <span class="text-overflow-safe" data-i18n="parent.achievements">Достижения ребёнка</span>
+                </h3>
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-sm opacity-70 text-overflow-safe" data-i18n="parent.achievementsProgress">Прогресс достижений</span>
+                    <span class="text-sm font-medium text-overflow-safe" id="parentAchievementProgress">0/12</span>
+                </div>
+                <div class="h-3 bg-white/10 rounded-full overflow-hidden mb-2">
+                    <div id="parentAchievementBar" class="h-full bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p class="text-xs opacity-50 text-overflow-safe" data-i18n="parent.achievementsDesc">Поощряйте ребёнка за достижения!</p>
+            </div>
+
+            <!-- Change Password -->
+            <div class="glass rounded-3xl p-6 mb-6">
+                <h3 class="font-semibold mb-4 flex items-center gap-2">
+                    <span>🔐</span> <span class="text-overflow-safe" data-i18n="parent.security">Безопасность</span>
+                </h3>
+                <button onclick="showChangePassword()" class="w-full py-3 bg-white/10 rounded-xl hover:bg-white/20 transition-colors text-overflow-safe" data-i18n="parent.changePassword">
+                    Изменить пароль
+                </button>
+            </div>
+
+            <!-- Reset Data -->
+            <div class="glass rounded-3xl p-6">
+                <h3 class="font-semibold mb-4 flex items-center gap-2 text-red-400">
+                    <span>🗑️</span> <span class="text-overflow-safe" data-i18n="parent.resetData">Сброс данных</span>
+                </h3>
+                <button onclick="confirmReset()" class="w-full py-3 bg-red-500/20 rounded-xl hover:bg-red-500/30 transition-colors text-red-400 text-overflow-safe" data-i18n="parent.resetButton">
+                    Сбросить все данные
+                </button>
+                <p class="text-xs text-center opacity-50 mt-2 text-overflow-safe">ver 1.0.1</p>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="fixed bottom-0 left-0 right-0 glass border-t border-white/10 p-4">
+            <div class="flex justify-around max-w-md mx-auto">
+                <button class="flex flex-col items-center gap-1 text-indigo-400">
+                    <span class="text-2xl">📊</span>
+                    <span class="text-xs text-overflow-safe" data-i18n="nav.control">Контроль</span>
+                </button>
+                <button onclick="showAchievementsGallery()" class="flex flex-col items-center gap-1 opacity-50 hover:opacity-100 transition-opacity">
+                    <span class="text-2xl">🏆</span>
+                    <span class="text-xs text-overflow-safe" data-i18n="nav.achievements">Достижения</span>
+                </button>
+                <button onclick="switchToChild()" class="flex flex-col items-center gap-1 opacity-50 hover:opacity-100 transition-opacity">
+                    <span class="text-2xl">👦</span>
+                    <span class="text-xs text-overflow-safe" data-i18n="nav.childMode">Режим ребёнка</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div id="historyModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeHistory()"></div>
+        <div class="absolute bottom-0 left-0 right-0 glass rounded-t-3xl p-6 slide-up max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold text-overflow-safe" data-i18n="history.title">История сессий</h2>
+                <button onclick="closeHistory()" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center">✕</button>
+            </div>
+            <div id="historyList" class="space-y-3">
+                <p class="text-center opacity-50 py-8 text-overflow-safe" data-i18n="history.empty">История пуста</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rewards Modal -->
+    <div id="rewardsModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeRewards()"></div>
+        <div class="absolute bottom-0 left-0 right-0 glass rounded-t-3xl p-6 slide-up max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold text-overflow-safe" data-i18n="rewards.title">Использовать время</h2>
+                <button onclick="closeRewards()" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center">✕</button>
+            </div>
+            
+            <div class="mb-4 p-4 bg-gradient-to-r from-green-500/20 to-emerald-500/20 rounded-2xl">
+                <div class="text-sm opacity-70 text-overflow-safe" data-i18n="rewards.available">Доступно для использования</div>
+                <div class="text-3xl font-bold text-green-400 text-overflow-safe" id="availableTime">0 мин</div>
+            </div>
+            
+            <div class="space-y-3" id="rewardsList">
+                <button onclick="useTime(15)" class="w-full p-4 bg-white/10 rounded-2xl flex items-center justify-between hover:bg-white/20 transition-colors">
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <span class="text-2xl">🎮</span>
+                        <span class="text-overflow-safe" data-i18n="rewards.games15">15 минут игр</span>
+                    </div>
+                    <span class="text-indigo-400 text-overflow-safe" data-i18n="rewards.use">Использовать</span>
+                </button>
+                <button onclick="useTime(30)" class="w-full p-4 bg-white/10 rounded-2xl flex items-center justify-between hover:bg-white/20 transition-colors">
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <span class="text-2xl">📱</span>
+                        <span class="text-overflow-safe" data-i18n="rewards.social30">30 минут соцсетей</span>
+                    </div>
+                    <span class="text-indigo-400 text-overflow-safe" data-i18n="rewards.use">Использовать</span>
+                </button>
+                <button onclick="useTime(60)" class="w-full p-4 bg-white/10 rounded-2xl flex items-center justify-between hover:bg-white/20 transition-colors">
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <span class="text-2xl">📺</span>
+                        <span class="text-overflow-safe" data-i18n="rewards.youtube60">1 час YouTube</span>
+                    </div>
+                    <span class="text-indigo-400 text-overflow-safe" data-i18n="rewards.use">Использовать</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievements Modal -->
+    <div id="achievementsModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeAchievements()"></div>
+        <div class="absolute bottom-0 left-0 right-0 glass rounded-t-3xl p-6 slide-up max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold text-overflow-safe" data-i18n="achievements.title">Достижения</h2>
+                <button onclick="closeAchievements()" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center">✕</button>
+            </div>
+            
+            <div class="mb-4 p-4 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 rounded-2xl">
+                <div class="text-sm opacity-70 text-overflow-safe" data-i18n="achievements.progress">Прогресс достижений</div>
+                <div class="text-3xl font-bold text-yellow-400 text-overflow-safe" id="modalAchievementProgress">0/12</div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4" id="achievementsGrid">
+                <!-- Achievements will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Language Select Modal -->
+    <div id="languageModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeLanguageSelect()"></div>
+        <div class="absolute bottom-0 left-0 right-0 glass rounded-t-3xl p-6 slide-up max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold text-overflow-safe" data-i18n="language.title">Выберите язык</h2>
+                <button onclick="closeLanguageSelect()" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center">✕</button>
+            </div>
+            
+            <div class="space-y-3">
+                <button onclick="changeLanguage('ru')" class="w-full p-4 bg-white/10 rounded-2xl flex items-center justify-between hover:bg-white/20 transition-colors">
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <span class="text-2xl">🇷🇺</span>
+                        <span class="text-overflow-safe">Русский</span>
+                    </div>
+                    <span class="text-indigo-400" id="langRuCheck">✓</span>
+                </button>
+                <button onclick="changeLanguage('en')" class="w-full p-4 bg-white/10 rounded-2xl flex items-center justify-between hover:bg-white/20 transition-colors">
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <span class="text-2xl">🇺🇸</span>
+                        <span class="text-overflow-safe">English</span>
+                    </div>
+                    <span class="text-indigo-400 hidden" id="langEnCheck">✓</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 hidden">
+        <div class="glass rounded-2xl px-6 py-4 flex items-center gap-3 shadow-2xl bounce-in">
+            <span id="toastIcon" class="text-2xl">✅</span>
+            <span id="toastMessage" class="text-overflow-safe">Успешно!</span>
+        </div>
+    </div>
+
+    <script>
+        // App State
+        let state = {
+            role: null,
+            parentPin: null,
+            isCharging: false,
+            chargingStartTime: null,
+            sessionSeconds: 0,
+            earnedMinutes: 0,
+            todayMinutes: 0,
+            dailyGoal: 2, // hours
+            dailyLimit: 120, // minutes
+            conversionRate: 30, // earned minutes per hour
+            history: [],
+            weeklyStats: [0, 0, 0, 0, 0, 0, 0],
+            theme: 'dark',
+            lastUpdate: null,
+            language: 'ru',
+            achievements: {
+                firstHour: { unlocked: false, progress: 0, target: 1 },
+                fiveHours: { unlocked: false, progress: 0, target: 5 },
+                detoxWeek: { unlocked: false, progress: 0, target: 7 },
+                detoxMaster: { unlocked: false, progress: 0, target: 30 },
+                earlyBird: { unlocked: false, progress: 0, target: 1 },
+                nightOwl: { unlocked: false, progress: 0, target: 1 },
+                weekendWarrior: { unlocked: false, progress: 0, target: 2 },
+                consistencyKing: { unlocked: false, progress: 0, target: 7 },
+                speedRunner: { unlocked: false, progress: 0, target: 1 },
+                marathoner: { unlocked: false, progress: 0, target: 10 },
+                parentHelper: { unlocked: false, progress: 0, target: 5 },
+                familyTeam: { unlocked: false, progress: 0, target: 1 }
+            }
+        };
+
+        let sessionInterval = null;
+        let battery = null;
+        let pinInput = '';
+        let isCreatingPin = false;
+        let backgroundCheckInterval = null;
+
+        // Language translations
+        const translations = {
+            ru: {
+                "app.title": "FreeTime",
+                "welcome.subtitle": "Семейный детокс от экранов",
+                "welcome.start": "Начать",
+                "welcome.description": "Зарабатывай время за отдых от телефона",
+                "role.title": "Кто вы?",
+                "role.subtitle": "Выберите свою роль",
+                "role.child": "Я ребёнок",
+                "role.childDesc": "Зарабатывай время без телефона",
+                "role.parent": "Я родитель",
+                "role.parentDesc": "Настройки и контроль",
+                "auth.createTitle": "Создайте пароль",
+                "auth.createSubtitle": "Минимум 4 цифры для защиты настроек",
+                "auth.enterTitle": "Введите пароль",
+                "auth.enterSubtitle": "Родительский пароль для доступа",
+                "auth.error": "Неверный пароль",
+                "child.greeting": "Привет! 👋",
+                "child.notCharging": "Не заряжается",
+                "child.currentSession": "Текущая сессия",
+                "child.chargeTitle": "Положи телефон на зарядку",
+                "child.chargeSubtitle": "чтобы начать копить время",
+                "child.earned": "Заработано",
+                "child.earnedDesc": "доступно для игр",
+                "child.today": "Сегодня",
+                "child.todayDesc": "без телефона",
+                "child.dailyGoal": "Цель на сегодня",
+                "child.weeklyStats": "Статистика недели",
+                "child.achievements": "Достижения",
+                "parent.title": "Родительский контроль",
+                "parent.subtitle": "Управление настройками",
+                "parent.childStats": "Статистика ребёнка",
+                "parent.earned": "мин заработано",
+                "parent.today": "ч сегодня",
+                "parent.statusNotCharging": "Статус: не заряжается",
+                "parent.lastActivity": "Последняя активность: --",
+                "parent.settings": "Настройки",
+                "parent.conversionRate": "Коэффициент конвертации",
+                "parent.conversionLabel": "1 час без телефона =",
+                "parent.dailyLimit": "Максимум экранного времени в день",
+                "parent.limit": "Лимит:",
+                "parent.dailyGoal": "Цель детокса в день",
+                "parent.goal": "Цель:",
+                "parent.warningTitle": "Защита от обхода",
+                "parent.warningDesc": "Если ребёнок снимет телефон с зарядки, текущая сессия сбросится. Накопленное время сохраняется.",
+                "parent.achievements": "Достижения ребёнка",
+                "parent.achievementsProgress": "Прогресс достижений",
+                "parent.achievementsDesc": "Поощряйте ребёнка за достижения!",
+                "parent.security": "Безопасность",
+                "parent.changePassword": "Изменить пароль",
+                "parent.resetData": "Сброс данных",
+                "parent.resetButton": "Сбросить все данные",
+                "history.title": "История сессий",
+                "history.empty": "История пуста",
+                "rewards.title": "Использовать время",
+                "rewards.available": "Доступно для использования",
+                "rewards.games15": "15 минут игр",
+                "rewards.social30": "30 минут соцсетей",
+                "rewards.youtube60": "1 час YouTube",
+                "rewards.use": "Использовать",
+                "achievements.title": "Достижения",
+                "achievements.progress": "Прогресс достижений",
+                "language.title": "Выберите язык",
+                "nav.home": "Главная",
+                "nav.history": "История",
+                "nav.rewards": "Награды",
+                "nav.achievements": "Достижения",
+                "nav.control": "Контроль",
+                "nav.childMode": "Режим ребёнка",
+                "common.back": "← Назад",
+                "weekdays.mon": "Пн",
+                "weekdays.tue": "Вт",
+                "weekdays.wed": "Ср",
+                "weekdays.thu": "Чт",
+                "weekdays.fri": "Пт",
+                "weekdays.sat": "Сб",
+                "weekdays.sun": "Вс",
+                "achievement.firstHour": "Первый час",
+                "achievement.firstHourDesc": "Проведи первый час без телефона",
+                "achievement.fiveHours": "5 часов подряд",
+                "achievement.fiveHoursDesc": "Набери 5 часов непрерывного детокса",
+                "achievement.detoxWeek": "Неделя детокса",
+                "achievement.detoxWeekDesc": "Достигай цели 7 дней подряд",
+                "achievement.detoxMaster": "Мастер детокса",
+                "achievement.detoxMasterDesc": "30 дней регулярного детокса",
+                "achievement.earlyBird": "Ранняя пташка",
+                "achievement.earlyBirdDesc": "Начни детокс до 8 утра",
+                "achievement.nightOwl": "Ночная сова",
+                "achievement.nightOwlDesc": "Закончи детокс после 10 вечера",
+                "achievement.weekendWarrior": "Выходной воин",
+                "achievement.weekendWarriorDesc": "Выполни двойную цель в выходные",
+                "achievement.consistencyKing": "Король постоянства",
+                "achievement.consistencyKingDesc": "7 дней без пропусков",
+                "achievement.speedRunner": "Спидраннер",
+                "achievement.speedRunnerDesc": "Выполни дневную цель за 2 часа",
+                "achievement.marathoner": "Марафонец",
+                "achievement.marathonerDesc": "10 часов детокса за один день",
+                "achievement.parentHelper": "Помощник родителей",
+                "achievement.parentHelperDesc": "Помоги родителям 5 раз",
+                "achievement.familyTeam": "Семейная команда",
+                "achievement.familyTeamDesc": "Родитель и ребёнок вместе достигли цели"
+            },
+            en: {
+                "app.title": "FreeTime",
+                "welcome.subtitle": "Family screen detox",
+                "welcome.start": "Get Started",
+                "welcome.description": "Earn time by resting from your phone",
+                "role.title": "Who are you?",
+                "role.subtitle": "Choose your role",
+                "role.child": "I'm a child",
+                "role.childDesc": "Earn time without phone",
+                "role.parent": "I'm a parent",
+                "role.parentDesc": "Settings and control",
+                "auth.createTitle": "Create a password",
+                "auth.createSubtitle": "Minimum 4 digits for protection",
+                "auth.enterTitle": "Enter password",
+                "auth.enterSubtitle": "Parent password for access",
+                "auth.error": "Wrong password",
+                "child.greeting": "Hello! 👋",
+                "child.notCharging": "Not charging",
+                "child.currentSession": "Current session",
+                "child.chargeTitle": "Put phone on charger",
+                "child.chargeSubtitle": "to start earning time",
+                "child.earned": "Earned",
+                "child.earnedDesc": "available for games",
+                "child.today": "Today",
+                "child.todayDesc": "without phone",
+                "child.dailyGoal": "Today's goal",
+                "child.weeklyStats": "Weekly statistics",
+                "child.achievements": "Achievements",
+                "parent.title": "Parental Control",
+                "parent.subtitle": "Settings management",
+                "parent.childStats": "Child statistics",
+                "parent.earned": "min earned",
+                "parent.today": "h today",
+                "parent.statusNotCharging": "Status: not charging",
+                "parent.lastActivity": "Last activity: --",
+                "parent.settings": "Settings",
+                "parent.conversionRate": "Conversion rate",
+                "parent.conversionLabel": "1 hour without phone =",
+                "parent.dailyLimit": "Maximum screen time per day",
+                "parent.limit": "Limit:",
+                "parent.dailyGoal": "Daily detox goal",
+                "parent.goal": "Goal:",
+                "parent.warningTitle": "Anti-cheat protection",
+                "parent.warningDesc": "If child removes phone from charger, current session will reset. Earned time is saved.",
+                "parent.achievements": "Child's achievements",
+                "parent.achievementsProgress": "Achievements progress",
+                "parent.achievementsDesc": "Encourage your child for achievements!",
+                "parent.security": "Security",
+                "parent.changePassword": "Change password",
+                "parent.resetData": "Reset data",
+                "parent.resetButton": "Reset all data",
+                "history.title": "Session history",
+                "history.empty": "History is empty",
+                "rewards.title": "Use time",
+                "rewards.available": "Available for use",
+                "rewards.games15": "15 minutes of games",
+                "rewards.social30": "30 minutes of social media",
+                "rewards.youtube60": "1 hour of YouTube",
+                "rewards.use": "Use",
+                "achievements.title": "Achievements",
+                "achievements.progress": "Achievements progress",
+                "language.title": "Choose language",
+                "nav.home": "Home",
+                "nav.history": "History",
+                "nav.rewards": "Rewards",
+                "nav.achievements": "Achievements",
+                "nav.control": "Control",
+                "nav.childMode": "Child mode",
+                "common.back": "← Back",
+                "weekdays.mon": "Mon",
+                "weekdays.tue": "Tue",
+                "weekdays.wed": "Wed",
+                "weekdays.thu": "Thu",
+                "weekdays.fri": "Fri",
+                "weekdays.sat": "Sat",
+                "weekdays.sun": "Sun",
+                "achievement.firstHour": "First hour",
+                "achievement.firstHourDesc": "Spend first hour without phone",
+                "achievement.fiveHours": "5 hours straight",
+                "achievement.fiveHoursDesc": "Get 5 hours of continuous detox",
+                "achievement.detoxWeek": "Detox week",
+                "achievement.detoxWeekDesc": "Reach goal for 7 days in a row",
+                "achievement.detoxMaster": "Detox master",
+                "achievement.detoxMasterDesc": "30 days of regular detox",
+                "achievement.earlyBird": "Early bird",
+                "achievement.earlyBirdDesc": "Start detox before 8 AM",
+                "achievement.nightOwl": "Night owl",
+                "achievement.nightOwlDesc": "Finish detox after 10 PM",
+                "achievement.weekendWarrior": "Weekend warrior",
+                "achievement.weekendWarriorDesc": "Complete double goal on weekend",
+                "achievement.consistencyKing": "Consistency king",
+                "achievement.consistencyKingDesc": "7 days without skipping",
+                "achievement.speedRunner": "Speed runner",
+                "achievement.speedRunnerDesc": "Complete daily goal in 2 hours",
+                "achievement.marathoner": "Marathoner",
+                "achievement.marathonerDesc": "10 hours of detox in one day",
+                "achievement.parentHelper": "Parent helper",
+                "achievement.parentHelperDesc": "Help parents 5 times",
+                "achievement.familyTeam": "Family team",
+                "achievement.familyTeamDesc": "Parent and child reached goal together"
+            }
+        };
+
+        // Achievement definitions
+        const achievementDefinitions = [
+            {
+                id: 'firstHour',
+                icon: '⭐',
+                nameKey: 'achievement.firstHour',
+                descKey: 'achievement.firstHourDesc',
+                color: 'from-yellow-400 to-orange-500'
+            },
+            {
+                id: 'fiveHours',
+                icon: '⏱️',
+                nameKey: 'achievement.fiveHours',
+                descKey: 'achievement.fiveHoursDesc',
+                color: 'from-red-400 to-pink-500'
+            },
+            {
+                id: 'detoxWeek',
+                icon: '📅',
+                nameKey: 'achievement.detoxWeek',
+                descKey: 'achievement.detoxWeekDesc',
+                color: 'from-blue-400 to-indigo-500'
+            },
+            {
+                id: 'detoxMaster',
+                icon: '👑',
+                nameKey: 'achievement.detoxMaster',
+                descKey: 'achievement.detoxMasterDesc',
+                color: 'from-purple-400 to-pink-500'
+            },
+            {
+                id: 'earlyBird',
+                icon: '🌅',
+                nameKey: 'achievement.earlyBird',
+                descKey: 'achievement.earlyBirdDesc',
+                color: 'from-green-400 to-emerald-500'
+            },
+            {
+                id: 'nightOwl',
+                icon: '🌙',
+                nameKey: 'achievement.nightOwl',
+                descKey: 'achievement.nightOwlDesc',
+                color: 'from-indigo-400 to-purple-500'
+            },
+            {
+                id: 'weekendWarrior',
+                icon: '💪',
+                nameKey: 'achievement.weekendWarrior',
+                descKey: 'achievement.weekendWarriorDesc',
+                color: 'from-orange-400 to-red-500'
+            },
+            {
+                id: 'consistencyKing',
+                icon: '🔄',
+                nameKey: 'achievement.consistencyKing',
+                descKey: 'achievement.consistencyKingDesc',
+                color: 'from-teal-400 to-cyan-500'
+            },
+            {
+                id: 'speedRunner',
+                icon: '⚡',
+                nameKey: 'achievement.speedRunner',
+                descKey: 'achievement.speedRunnerDesc',
+                color: 'from-yellow-400 to-green-500'
+            },
+            {
+                id: 'marathoner',
+                icon: '🏃',
+                nameKey: 'achievement.marathoner',
+                descKey: 'achievement.marathonerDesc',
+                color: 'from-red-400 to-orange-500'
+            },
+            {
+                id: 'parentHelper',
+                icon: '👨‍👩‍👧',
+                nameKey: 'achievement.parentHelper',
+                descKey: 'achievement.parentHelperDesc',
+                color: 'from-purple-400 to-blue-500'
+            },
+            {
+                id: 'familyTeam',
+                icon: '❤️',
+                nameKey: 'achievement.familyTeam',
+                descKey: 'achievement.familyTeamDesc',
+                color: 'from-pink-400 to-rose-500'
+            }
+        ];
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Apply mobile-specific optimizations
+            applyMobileOptimizations();
+            
+            loadState();
+            await initBattery();
+            initServiceWorker();
+            updateDate();
+            checkBackgroundTime();
+            updateAchievementsUI();
+            
+            // Start background checking for charging state
+            startBackgroundChecking();
+            
+            if (state.role === 'child') {
+                showChildDashboard();
+            } else if (state.role === 'parent' && state.parentPin) {
+                showRoleSelect();
+            }
+            
+            setInterval(updateDate, 60000);
+            setInterval(saveState, 5000);
+            setInterval(checkAchievements, 30000); // Check achievements every 30 seconds
+            
+            // Listen for app visibility changes
+            document.addEventListener('visibilitychange', handleVisibilityChange);
+        });
+
+        // Mobile optimizations
+        function applyMobileOptimizations() {
+            // Detect mobile device and apply specific optimizations
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            
+            if (isMobile) {
+                // Add mobile-specific classes for better touch experience
+                document.body.classList.add('mobile-device');
+                
+                // Prevent zoom on input focus for iOS
+                document.addEventListener('touchstart', function() {}, {passive: true});
+                
+                // Optimize for different screen sizes
+                const screenWidth = window.screen.width;
+                const screenHeight = window.screen.height;
+                
+                if (screenWidth <= 480) {
+                    document.body.classList.add('small-screen');
+                }
+                
+                if (screenWidth <= 360) {
+                    document.body.classList.add('very-small-screen');
+                }
+            }
+        }
+
+        // Background checking for charging state
+        function startBackgroundChecking() {
+            if (backgroundCheckInterval) {
+                clearInterval(backgroundCheckInterval);
+            }
+            
+            backgroundCheckInterval = setInterval(() => {
+                if (state.isCharging && state.chargingStartTime) {
+                    const now = Date.now();
+                    const elapsedSeconds = Math.floor((now - state.chargingStartTime) / 1000);
+                    
+                    // Only update if there's a significant difference
+                    if (elapsedSeconds > state.sessionSeconds + 5) {
+                        state.sessionSeconds = elapsedSeconds;
+                        state.todayMinutes = Math.floor(state.sessionSeconds / 60);
+                        
+                        // Update earned time based on elapsed time
+                        const earnedMinutes = Math.floor(state.sessionSeconds / 3600 * state.conversionRate);
+                        const newEarned = Math.max(0, earnedMinutes - state.earnedMinutes);
+                        
+                        if (newEarned > 0) {
+                            state.earnedMinutes = Math.min(state.dailyLimit, state.earnedMinutes + newEarned);
+                        }
+                        
+                        updateUI();
+                        saveState();
+                    }
+                }
+            }, 10000); // Check every 10 seconds
+        }
+
+        function handleVisibilityChange() {
+            if (!document.hidden) {
+                // App came to foreground - update everything
+                checkBackgroundTime();
+                if (battery) {
+                    updateBatteryStatus();
+                }
+                updateUI();
+            }
+        }
+
+        // Service Worker Registration
+        async function initServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                try {
+                    const registration = await navigator.serviceWorker.register('sw.js');
+                    console.log('SW registered:', registration);
+                } catch (error) {
+                    console.log('SW registration failed:', error);
+                }
+            }
+        }
+
+        // Battery API
+        async function initBattery() {
+            if ('getBattery' in navigator) {
+                try {
+                    battery = await navigator.getBattery();
+                    updateBatteryStatus();
+                    
+                    battery.addEventListener('chargingchange', handleChargingChange);
+                    battery.addEventListener('levelchange', updateBatteryStatus);
+                } catch (e) {
+                    console.log('Battery API not available');
+                    simulateBattery();
+                }
+            } else {
+                simulateBattery();
+            }
+        }
+
+        function simulateBattery() {
+            // Fallback for browsers without Battery API
+            document.getElementById('batteryPercent').textContent = '--';
+        }
+
+        function updateBatteryStatus() {
+            if (!battery) return;
+            
+            const percent = Math.round(battery.level * 100);
+            const batteryElement = document.getElementById('batteryPercent');
+            
+            // Smooth animation for battery percentage
+            if (batteryElement) {
+                batteryElement.style.transition = 'all 2s ease-in-out';
+                batteryElement.textContent = percent;
+            }
+            
+            if (battery.charging !== state.isCharging) {
+                handleChargingChange();
+            }
+        }
+
+        function handleChargingChange() {
+            if (!battery) return;
+            
+            const wasCharging = state.isCharging;
+            state.isCharging = battery.charging;
+            
+            updateChargingUI();
+            
+            if (state.isCharging && !wasCharging) {
+                // Started charging
+                startChargingSession();
+            } else if (!state.isCharging && wasCharging) {
+                // Stopped charging - RESET SESSION
+                resetChargingSession();
+            }
+            
+            saveState();
+        }
+
+        function startChargingSession() {
+            state.chargingStartTime = Date.now();
+            state.sessionSeconds = 0;
+            
+            showToast('⚡', getTranslation('child.chargeTitle'));
+            
+            if (sessionInterval) clearInterval(sessionInterval);
+            sessionInterval = setInterval(updateSession, 1000);
+            
+            // Check for early bird achievement
+            const hour = new Date().getHours();
+            if (hour < 8) {
+                updateAchievementProgress('earlyBird', 1);
+            }
+            
+            // Ensure background checking is running
+            startBackgroundChecking();
+        }
+
+        function resetChargingSession() {
+            if (state.sessionSeconds > 60) {
+                // Save earned time before reset (minimum 1 minute session)
+                const earnedMinutes = Math.floor(state.sessionSeconds / 3600 * state.conversionRate);
+                if (earnedMinutes > 0) {
+                    state.earnedMinutes += earnedMinutes;
+                    const limitRemaining = state.dailyLimit - state.earnedMinutes;
+                    if (limitRemaining < 0) {
+                        state.earnedMinutes = state.dailyLimit;
+                    }
+                    
+                    // Add to history
+                    state.history.unshift({
+                        date: new Date().toISOString(),
+                        duration: state.sessionSeconds,
+                        earned: earnedMinutes
+                    });
+                    
+                    showToast('✅', `+${earnedMinutes} ${getCorrectMinutesForm(earnedMinutes, 'earned')}`);
+                }
+            }
+            
+            // Check for night owl achievement
+            const hour = new Date().getHours();
+            if (hour >= 22) {
+                updateAchievementProgress('nightOwl', 1);
+            }
+            
+            // Reset session
+            state.sessionSeconds = 0;
+            state.chargingStartTime = null;
+            
+            if (sessionInterval) {
+                clearInterval(sessionInterval);
+                sessionInterval = null;
+            }
+            
+            showToast('⚠️', getTranslation('parent.warningTitle'));
+            updateUI();
+        }
+
+        function updateSession() {
+            if (!state.isCharging) return;
+            
+            state.sessionSeconds++;
+            state.todayMinutes = Math.floor(state.sessionSeconds / 60);
+            
+            // Check for first hour achievement
+            if (state.sessionSeconds >= 3600 && !state.achievements.firstHour.unlocked) {
+                updateAchievementProgress('firstHour', 1);
+            }
+            
+            // Check for speed runner achievement
+            if (state.todayMinutes >= state.dailyGoal * 60 && state.sessionSeconds <= 7200) {
+                updateAchievementProgress('speedRunner', 1);
+            }
+            
+            // Check for marathoner achievement
+            if (state.todayMinutes >= 600) {
+                updateAchievementProgress('marathoner', 1);
+            }
+            
+            updateUI();
+        }
+
+        function checkBackgroundTime() {
+            if (state.chargingStartTime && state.isCharging) {
+                const elapsed = Math.floor((Date.now() - state.chargingStartTime) / 1000);
+                state.sessionSeconds = elapsed;
+                
+                if (sessionInterval) clearInterval(sessionInterval);
+                sessionInterval = setInterval(updateSession, 1000);
+            }
+            
+            if (state.lastUpdate) {
+                const lastDate = new Date(state.lastUpdate).toDateString();
+                const today = new Date().toDateString();
+                
+                if (lastDate !== today) {
+                    // New day - update weekly stats and reset daily
+                    const dayIndex = new Date().getDay();
+                    state.weeklyStats[(dayIndex + 6) % 7] = state.todayMinutes;
+                    state.todayMinutes = 0;
+                    
+                    // Check for consistency achievement
+                    checkConsistency();
+                }
+            }
+            
+            state.lastUpdate = Date.now();
+            updateUI();
+        }
+
+        // Correct Russian word forms
+        function getCorrectMinutesForm(minutes, type = 'earned') {
+            if (state.language !== 'ru') {
+                return type === 'earned' ? getTranslation('parent.earned') : 'мин';
+            }
+            
+            const lastDigit = minutes % 10;
+            const lastTwoDigits = minutes % 100;
+            
+            if (lastTwoDigits >= 11 && lastTwoDigits <= 19) {
+                return type === 'earned' ? 'минут заработано' : 'минут';
+            }
+            
+            switch (lastDigit) {
+                case 1:
+                    return type === 'earned' ? 'минута заработана' : 'минута';
+                case 2:
+                case 3:
+                case 4:
+                    return type === 'earned' ? 'минуты заработано' : 'минуты';
+                default:
+                    return type === 'earned' ? 'минут заработано' : 'минут';
+            }
+        }
+
+        function getCorrectHoursForm(hours) {
+            if (state.language !== 'ru') {
+                return getTranslation('parent.today');
+            }
+            
+            const lastDigit = hours % 10;
+            const lastTwoDigits = hours % 100;
+            
+            if (lastTwoDigits >= 11 && lastTwoDigits <= 19) {
+                return 'часов';
+            }
+            
+            switch (lastDigit) {
+                case 1:
+                    return 'час';
+                case 2:
+                case 3:
+                case 4:
+                    return 'часа';
+                default:
+                    return 'часов';
+            }
+        }
+
+        // Achievement Functions
+        function checkAchievements() {
+            // Check for five hours achievement
+            if (state.sessionSeconds >= 18000 && !state.achievements.fiveHours.unlocked) {
+                updateAchievementProgress('fiveHours', 1);
+            }
+            
+            // Check for weekend warrior achievement
+            const day = new Date().getDay();
+            if ((day === 0 || day === 6) && state.todayMinutes >= state.dailyGoal * 60 * 2) {
+                updateAchievementProgress('weekendWarrior', 1);
+            }
+            
+            updateAchievementsUI();
+        }
+
+        function checkConsistency() {
+            // This would normally check for consecutive days of reaching goals
+            // For now, we'll simulate some progress
+            updateAchievementProgress('consistencyKing', 1);
+            updateAchievementProgress('detoxWeek', 1);
+            updateAchievementProgress('detoxMaster', 1);
+        }
+
+        function updateAchievementProgress(achievementId, progress) {
+            if (state.achievements[achievementId].unlocked) return;
+            
+            state.achievements[achievementId].progress += progress;
+            
+            if (state.achievements[achievementId].progress >= state.achievements[achievementId].target) {
+                state.achievements[achievementId].unlocked = true;
+                showToast('🏆', `Достижение разблокировано: ${getTranslation(`achievement.${achievementId}`)}`);
+            }
+            
+            saveState();
+            updateAchievementsUI();
+        }
+
+        function updateAchievementsUI() {
+            const achievementsList = document.getElementById('achievementsList');
+            const achievementsGrid = document.getElementById('achievementsGrid');
+            const unlockedCount = Object.values(state.achievements).filter(a => a.unlocked).length;
+            const totalCount = Object.keys(state.achievements).length;
+            const progressPercent = (unlockedCount / totalCount) * 100;
+            
+            // Update progress indicators
+            document.getElementById('achievementProgress').textContent = `${unlockedCount}/${totalCount}`;
+            document.getElementById('parentAchievementProgress').textContent = `${unlockedCount}/${totalCount}`;
+            document.getElementById('modalAchievementProgress').textContent = `${unlockedCount}/${totalCount}`;
+            document.getElementById('parentAchievementBar').style.width = `${progressPercent}%`;
+            
+            // Update achievements list (horizontal scroll)
+            if (achievementsList) {
+                achievementsList.innerHTML = achievementDefinitions.map(achievement => {
+                    const achievementData = state.achievements[achievement.id];
+                    const isUnlocked = achievementData.unlocked;
+                    const progress = achievementData.progress;
+                    const target = achievementData.target;
+                    
+                    return `
+                        <div class="flex-shrink-0 achievement-icon bg-gradient-to-br ${achievement.color} rounded-2xl flex items-center justify-center achievement-card ${isUnlocked ? 'achievement-unlocked' : 'achievement-locked'}" 
+                             title="${getTranslation(achievement.nameKey)}: ${getTranslation(achievement.descKey)}">
+                            ${achievement.icon}
+                            ${!isUnlocked && target > 1 ? `<div class="absolute -top-1 -right-1 w-4 h-4 bg-white/90 rounded-full text-xs flex items-center justify-center text-[10px]">${progress}/${target}</div>` : ''}
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            // Update achievements grid (modal view)
+            if (achievementsGrid) {
+                achievementsGrid.innerHTML = achievementDefinitions.map(achievement => {
+                    const achievementData = state.achievements[achievement.id];
+                    const isUnlocked = achievementData.unlocked;
+                    const progress = achievementData.progress;
+                    const target = achievementData.target;
+                    
+                    return `
+                        <div class="bg-white/10 rounded-2xl p-4 achievement-card ${isUnlocked ? 'achievement-unlocked' : 'achievement-locked'}">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="achievement-icon bg-gradient-to-br ${achievement.color}">
+                                    ${achievement.icon}
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="font-semibold text-overflow-safe">${getTranslation(achievement.nameKey)}</div>
+                                    <div class="text-xs opacity-60 text-overflow-safe">${target > 1 ? `${progress}/${target}` : (isUnlocked ? 'Разблокировано' : 'Заблокировано')}</div>
+                                </div>
+                            </div>
+                            <div class="text-sm opacity-70 text-overflow-safe">${getTranslation(achievement.descKey)}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Language Functions
+        function changeLanguage(lang) {
+            state.language = lang;
+            saveState();
+            applyTranslations();
+            updateLanguageSelectUI();
+            closeLanguageSelect();
+            
+            // Update date display
+            updateDate();
+        }
+
+        function applyTranslations() {
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[state.language] && translations[state.language][key]) {
+                    element.textContent = translations[state.language][key];
+                }
+            });
+            
+            // Update auth screen titles based on context
+            if (document.getElementById('authTitle')) {
+                if (isCreatingPin) {
+                    document.getElementById('authTitle').textContent = getTranslation('auth.createTitle');
+                    document.getElementById('authSubtitle').textContent = getTranslation('auth.createSubtitle');
+                } else {
+                    document.getElementById('authTitle').textContent = getTranslation('auth.enterTitle');
+                    document.getElementById('authSubtitle').textContent = getTranslation('auth.enterSubtitle');
+                }
+            }
+        }
+
+        function getTranslation(key) {
+            return translations[state.language] && translations[state.language][key] 
+                ? translations[state.language][key] 
+                : key;
+        }
+
+        function showLanguageSelect() {
+            document.getElementById('languageModal').classList.remove('hidden');
+            updateLanguageSelectUI();
+        }
+
+        function closeLanguageSelect() {
+            document.getElementById('languageModal').classList.add('hidden');
+        }
+
+        function updateLanguageSelectUI() {
+            document.getElementById('langRuCheck').classList.toggle('hidden', state.language !== 'ru');
+            document.getElementById('langEnCheck').classList.toggle('hidden', state.language !== 'en');
+            
+            // Update welcome screen buttons
+            document.getElementById('langRu').classList.toggle('opacity-50', state.language !== 'ru');
+            document.getElementById('langEn').classList.toggle('opacity-50', state.language !== 'en');
+        }
+
+        // UI Updates
+        function updateChargingUI() {
+            const indicator = document.getElementById('chargingIndicator');
+            const status = document.getElementById('chargingStatus');
+            const card = document.getElementById('timerCard');
+            const icon = document.getElementById('sessionIcon');
+            const message = document.getElementById('chargingMessage');
+            
+            if (state.isCharging) {
+                indicator.className = 'w-3 h-3 rounded-full bg-green-500 charging-ring';
+                status.textContent = getTranslation('child.chargeTitle');
+                status.className = 'text-sm text-green-400';
+                card.classList.add('glow-success');
+                icon.textContent = '⚡';
+                message.innerHTML = `<p class="text-lg font-medium text-green-400 text-overflow-safe">${getTranslation('child.chargeTitle')}</p><p class="text-sm opacity-50 text-overflow-safe">${getTranslation('child.chargeSubtitle')}</p>`;
+            } else {
+                indicator.className = 'w-3 h-3 rounded-full bg-gray-500';
+                status.textContent = getTranslation('child.notCharging');
+                status.className = 'text-sm opacity-70';
+                card.classList.remove('glow-success');
+                icon.textContent = '📱';
+                message.innerHTML = `<p class="text-lg font-medium opacity-80 text-overflow-safe">${getTranslation('child.chargeTitle')}</p><p class="text-sm opacity-50 text-overflow-safe">${getTranslation('child.chargeSubtitle')}</p>`;
+            }
+            
+            // Update parent view
+            const parentDot = document.getElementById('parentChargingDot');
+            const parentStatus = document.getElementById('parentChargingStatus');
+            if (parentDot && parentStatus) {
+                parentDot.className = state.isCharging ? 'w-3 h-3 rounded-full bg-green-500' : 'w-3 h-3 rounded-full bg-gray-500';
+                parentStatus.textContent = state.isCharging ? `${getTranslation('parent.statusNotCharging')} ⚡` : getTranslation('parent.statusNotCharging');
+            }
+        }
+
+        function updateUI() {
+            // Session time
+            const hours = Math.floor(state.sessionSeconds / 3600);
+            const minutes = Math.floor((state.sessionSeconds % 3600) / 60);
+            const seconds = state.sessionSeconds % 60;
+            
+            document.getElementById('sessionTime').textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+            
+            // Progress ring
+            const maxSession = state.dailyGoal * 3600; // goal in seconds
+            const progress = Math.min(state.sessionSeconds / maxSession, 1);
+            const offset = 628 - (628 * progress);
+            document.getElementById('progressCircle').style.strokeDashoffset = offset;
+            
+            // Stats with correct word forms
+            const earnedForm = getCorrectMinutesForm(state.earnedMinutes, 'earned');
+            document.getElementById('earnedTime').textContent = `${state.earnedMinutes} ${earnedForm}`;
+            
+            const todayHours = (state.todayMinutes / 60).toFixed(1);
+            const todayHoursForm = getCorrectHoursForm(Math.floor(todayHours));
+            document.getElementById('todayTime').textContent = `${todayHours} ${todayHoursForm}`;
+            
+            // Goal progress
+            const goalPercent = Math.min((state.todayMinutes / 60) / state.dailyGoal * 100, 100);
+            const goalHoursForm = getCorrectHoursForm(state.dailyGoal);
+            document.getElementById('goalProgress').textContent = 
+                `${(state.todayMinutes / 60).toFixed(1)}/${state.dailyGoal} ${goalHoursForm}`;
+            document.getElementById('goalBar').style.width = `${goalPercent}%`;
+            
+            // Parent stats
+            if (document.getElementById('parentEarnedTime')) {
+                document.getElementById('parentEarnedTime').textContent = state.earnedMinutes;
+                document.getElementById('parentTodayTime').textContent = (state.todayMinutes / 60).toFixed(1);
+                document.getElementById('lastActivity').textContent = 
+                    `${getTranslation('parent.lastActivity')} ${new Date().toLocaleTimeString(state.language === 'ru' ? 'ru-RU' : 'en-US')}`;
+            }
+            
+            // Available time in rewards
+            if (document.getElementById('availableTime')) {
+                const availableForm = getCorrectMinutesForm(state.earnedMinutes);
+                document.getElementById('availableTime').textContent = `${state.earnedMinutes} ${availableForm}`;
+            }
+            
+            updateChargingUI();
+            updateHistory();
+        }
+
+        function updateDate() {
+            const date = new Date();
+            const options = { weekday: 'long', day: 'numeric', month: 'long' };
+            const dateStr = date.toLocaleDateString(state.language === 'ru' ? 'ru-RU' : 'en-US', options);
+            document.getElementById('currentDate').textContent = 
+                dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+        }
+
+        function updateHistory() {
+            const list = document.getElementById('historyList');
+            if (state.history.length === 0) {
+                list.innerHTML = `<p class="text-center opacity-50 py-8 text-overflow-safe">${getTranslation('history.empty')}</p>`;
+                return;
+            }
+            
+            list.innerHTML = state.history.slice(0, 10).map(item => {
+                const date = new Date(item.date);
+                const duration = Math.floor(item.duration / 60);
+                const durationForm = getCorrectMinutesForm(duration);
+                const earnedForm = getCorrectMinutesForm(item.earned, 'earned');
+                
+                return `
+                    <div class="bg-white/10 rounded-xl p-4 flex justify-between items-center">
+                        <div class="flex-1 min-w-0">
+                            <div class="font-medium text-overflow-safe">${date.toLocaleDateString(state.language === 'ru' ? 'ru-RU' : 'en-US')}</div>
+                            <div class="text-sm opacity-60 text-overflow-safe">${date.toLocaleTimeString(state.language === 'ru' ? 'ru-RU' : 'en-US', {hour: '2-digit', minute: '2-digit'})}</div>
+                        </div>
+                        <div class="text-right flex-1 min-w-0">
+                            <div class="text-green-400 font-medium text-overflow-safe">+${item.earned} ${earnedForm}</div>
+                            <div class="text-sm opacity-60 text-overflow-safe">${duration} ${durationForm} ${getTranslation('child.currentSession')}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Navigation Functions
+        function showWelcome() {
+            hideAllScreens();
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+        }
+
+        function showRoleSelect() {
+            hideAllScreens();
+            document.getElementById('roleScreen').classList.remove('hidden');
+        }
+
+        function showParentAuth() {
+            hideAllScreens();
+            pinInput = '';
+            updatePinDots();
+            document.getElementById('pinError').classList.add('hidden');
+            
+            if (state.parentPin) {
+                isCreatingPin = false;
+                document.getElementById('authTitle').textContent = getTranslation('auth.enterTitle');
+                document.getElementById('authSubtitle').textContent = getTranslation('auth.enterSubtitle');
+            } else {
+                isCreatingPin = true;
+                document.getElementById('authTitle').textContent = getTranslation('auth.createTitle');
+                document.getElementById('authSubtitle').textContent = getTranslation('auth.createSubtitle');
+            }
+            
+            document.getElementById('parentAuthScreen').classList.remove('hidden');
+        }
+
+        function selectRole(role) {
+            state.role = role;
+            saveState();
+            
+            if (role === 'child') {
+                showChildDashboard();
+            }
+        }
+
+        function showChildDashboard() {
+            hideAllScreens();
+            document.getElementById('childDashboard').classList.remove('hidden');
+            updateUI();
+            
+            // Resume session if was charging
+            if (state.isCharging && state.chargingStartTime) {
+                if (!sessionInterval) {
+                    sessionInterval = setInterval(updateSession, 1000);
+                }
+            }
+        }
+
+        function showParentDashboard() {
+            hideAllScreens();
+            document.getElementById('parentDashboard').classList.remove('hidden');
+            
+            // Update settings displays
+            document.getElementById('conversionRate').value = state.conversionRate;
+            document.getElementById('dailyLimit').value = state.dailyLimit;
+            document.getElementById('dailyGoal').value = state.dailyGoal;
+            updateConversion();
+            updateLimit();
+            updateGoal();
+            updateUI();
+        }
+
+        function hideAllScreens() {
+            document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+        }
+
+        // PIN Functions
+        function enterPin(num) {
+            if (pinInput.length < 6) {
+                pinInput += num;
+                updatePinDots();
+            }
+        }
+
+        function clearPin() {
+            pinInput = '';
+            updatePinDots();
+            document.getElementById('pinError').classList.add('hidden');
+        }
+
+        function updatePinDots() {
+            const dots = document.querySelectorAll('.pin-dot');
+            dots.forEach((dot, i) => {
+                if (i < pinInput.length) {
+                    dot.classList.remove('bg-gray-600');
+                    dot.classList.add('bg-indigo-500');
+                } else {
+                    dot.classList.add('bg-gray-600');
+                    dot.classList.remove('bg-indigo-500');
+                }
+            });
+        }
+
+        function submitPin() {
+            if (pinInput.length < 4) {
+                showToast('❌', getTranslation('auth.createSubtitle'));
+                return;
+            }
+            
+            if (isCreatingPin) {
+                state.parentPin = pinInput;
+                saveState();
+                showToast('✅', getTranslation('auth.createTitle'));
+                showParentDashboard();
+            } else {
+                if (pinInput === state.parentPin) {
+                    showParentDashboard();
+                } else {
+                    document.getElementById('pinError').classList.remove('hidden');
+                    pinInput = '';
+                    updatePinDots();
+                }
+            }
+        }
+
+        function showChangePassword() {
+            isCreatingPin = true;
+            pinInput = '';
+            updatePinDots();
+            document.getElementById('authTitle').textContent = getTranslation('auth.createTitle');
+            document.getElementById('authSubtitle').textContent = getTranslation('auth.createSubtitle');
+            hideAllScreens();
+            document.getElementById('parentAuthScreen').classList.remove('hidden');
+        }
+
+        function logoutParent() {
+            showRoleSelect();
+        }
+
+        function switchToChild() {
+            state.role = 'child';
+            saveState();
+            showChildDashboard();
+        }
+
+        // Settings Functions
+        function updateConversion() {
+            const value = document.getElementById('conversionRate').value;
+            state.conversionRate = parseInt(value);
+            const conversionForm = getCorrectMinutesForm(value);
+            document.getElementById('conversionDisplay').textContent = `${value} ${conversionForm}`;
+            saveState();
+        }
+
+        function updateLimit() {
+            const value = document.getElementById('dailyLimit').value;
+            state.dailyLimit = parseInt(value);
+            const hours = Math.floor(value / 60);
+            const mins = value % 60;
+            const hoursForm = getCorrectHoursForm(hours);
+            const minsForm = getCorrectMinutesForm(mins);
+            
+            if (hours > 0) {
+                document.getElementById('limitDisplay').textContent = 
+                    mins > 0 ? `${hours} ${hoursForm} ${mins} ${minsForm}` : `${hours} ${hoursForm}`;
+            } else {
+                document.getElementById('limitDisplay').textContent = `${mins} ${minsForm}`;
+            }
+            saveState();
+        }
+
+        function updateGoal() {
+            const value = document.getElementById('dailyGoal').value;
+            state.dailyGoal = parseInt(value);
+            const goalForm = getCorrectHoursForm(value);
+            document.getElementById('goalDisplay').textContent = `${value} ${goalForm}`;
+            saveState();
+        }
+
+        function confirmReset() {
+            if (confirm(getTranslation('parent.resetButton') + '?')) {
+                localStorage.removeItem('freetimeState');
+                location.reload();
+            }
+        }
+
+        // Rewards Functions
+        function showRewards() {
+            document.getElementById('rewardsModal').classList.remove('hidden');
+            const availableForm = getCorrectMinutesForm(state.earnedMinutes);
+            document.getElementById('availableTime').textContent = `${state.earnedMinutes} ${availableForm}`;
+        }
+
+        function closeRewards() {
+            document.getElementById('rewardsModal').classList.add('hidden');
+        }
+
+        function useTime(minutes) {
+            if (state.earnedMinutes >= minutes) {
+                state.earnedMinutes -= minutes;
+                saveState();
+                updateUI();
+                const minutesForm = getCorrectMinutesForm(minutes);
+                showToast('🎮', `${getTranslation('rewards.use')} ${minutes} ${minutesForm}!`);
+                closeRewards();
+            } else {
+                showToast('❌', getTranslation('rewards.available'));
+            }
+        }
+
+        // History Functions
+        function showHistory() {
+            updateHistory();
+            document.getElementById('historyModal').classList.remove('hidden');
+        }
+
+        function closeHistory() {
+            document.getElementById('historyModal').classList.add('hidden');
+        }
+
+        // Achievements Functions
+        function showAchievements() {
+            updateAchievementsUI();
+            document.getElementById('achievementsModal').classList.remove('hidden');
+        }
+
+        function closeAchievements() {
+            document.getElementById('achievementsModal').classList.add('hidden');
+        }
+
+        function showAchievementsGallery() {
+            showAchievements();
+        }
+
+        // Theme Functions
+        function toggleTheme() {
+            state.theme = state.theme === 'dark' ? 'light' : 'dark';
+            document.body.classList.remove('dark', 'light');
+            document.body.classList.add(state.theme);
+            
+            const icon = state.theme === 'dark' ? '🌙' : '☀️';
+            document.getElementById('themeIcon').textContent = icon;
+            if (document.getElementById('themeIconParent')) {
+                document.getElementById('themeIconParent').textContent = icon;
+            }
+            
+            saveState();
+        }
+
+        // Toast Notification
+        function showToast(icon, message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastIcon').textContent = icon;
+            document.getElementById('toastMessage').textContent = message;
+            
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // State Management
+        function saveState() {
+            state.lastUpdate = Date.now();
+            localStorage.setItem('freetimeState', JSON.stringify(state));
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('freetimeState');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                state = { ...state, ...parsed };
+                
+                // Apply theme
+                document.body.classList.remove('dark', 'light');
+                document.body.classList.add(state.theme);
+                const icon = state.theme === 'dark' ? '🌙' : '☀️';
+                document.getElementById('themeIcon').textContent = icon;
+                
+                // Apply language
+                applyTranslations();
+                updateLanguageSelectUI();
+            }
+        }
+
+        // Prevent closing during charging session
+        window.addEventListener('beforeunload', () => {
+            saveState();
+        });
+    </script>
+</body>
+</html>
